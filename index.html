@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#004b87">
+<title>Simulador ExgAPP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="phone" id="phone">
+  <div class="statusbar"><span id="clock">9:41</span><span class="sb-right">4G ▲ 86%</span></div>
+
+  <!-- PANTALLA: LISTA DE TAREAS -->
+  <section class="screen" id="scr-list">
+    <header class="appbar">
+      <h1 class="appbar-title" id="list-title">Tareas</h1>
+      <input class="appbar-search" id="search" type="search" placeholder="Buscar tarea…" hidden>
+      <button class="icon-btn" id="btn-search" aria-label="Buscar"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></button>
+      <button class="icon-btn" data-toast="El mapa no está disponible en el simulador" aria-label="Mapa"><svg viewBox="0 0 24 24"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></svg></button>
+      <button class="icon-btn" id="btn-list-menu" aria-label="Menú"><svg viewBox="0 0 24 24"><path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg></button>
+    </header>
+    <div class="filterbar">
+      <select id="filter" aria-label="Filtro">
+        <option value="todas">Todas</option>
+        <option value="pendientes">Pendientes</option>
+        <option value="enviadas">Enviadas</option>
+      </select>
+    </div>
+    <div class="list" id="task-list"></div>
+  </section>
+
+  <!-- PANTALLA: DETALLE DE TAREA -->
+  <section class="screen" id="scr-detail" hidden>
+    <header class="appbar appbar-detail">
+      <div class="appbar-row">
+        <button class="icon-btn" id="btn-back" aria-label="Volver"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></button>
+        <h1 class="appbar-title detail-title" id="detail-title"></h1>
+        <button class="icon-btn" id="btn-save" aria-label="Guardar"><svg viewBox="0 0 24 24"><path d="M17 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm3-10H5V5h10v4z"/></svg></button>
+        <button class="icon-btn" id="btn-send" aria-label="Enviar"><svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg></button>
+        <button class="icon-btn" data-toast="El mapa no está disponible en el simulador" aria-label="Mapa"><svg viewBox="0 0 24 24"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></svg></button>
+        <button class="icon-btn" id="btn-detail-menu" aria-label="Menú"><svg viewBox="0 0 24 24"><path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg></button>
+      </div>
+      <label class="validar">Validar 1022 virtual
+        <input type="checkbox" class="switch switch-white" id="sw-1022">
+      </label>
+      <nav class="tabs" role="tablist">
+        <button class="tab" data-tab="artefactos" role="tab">ARTEFACTOS</button>
+        <button class="tab" data-tab="rechazos" role="tab">RECHAZOS</button>
+        <button class="tab" data-tab="acciones" role="tab">ACCIONES</button>
+      </nav>
+    </header>
+
+    <div class="content">
+      <!-- ARTEFACTOS -->
+      <div class="tabpane" id="tab-artefactos">
+        <div class="row">
+          <span class="lbl">Artefactos</span>
+          <button class="spinner" id="sp-artefacto" data-list="artefactos"><span></span></button>
+        </div>
+        <div class="row">
+          <span class="lbl">Ubicación</span>
+          <button class="spinner" id="sp-ubicacion" data-list="ubicaciones"><span></span></button>
+        </div>
+        <input class="field" id="f-precinto" placeholder="Número de Precinto" inputmode="numeric">
+        <input class="field" id="f-calorias" placeholder="Calorias" inputmode="numeric">
+        <input class="field" id="f-cantidad" placeholder="Cantidad" inputmode="numeric">
+        <button class="btn-yellow" id="add-artefacto">AGREGAR</button>
+        <div class="added" id="list-artefactos"></div>
+      </div>
+
+      <!-- RECHAZOS -->
+      <div class="tabpane" id="tab-rechazos">
+        <span class="lbl lbl-block">Rechazos</span>
+        <div class="row row-full">
+          <button class="spinner spinner-full" id="sp-rechazo" data-list="rechazos"><span></span></button>
+        </div>
+        <hr class="divider">
+        <div class="added" id="list-rechazos"></div>
+      </div>
+
+      <!-- ACCIONES -->
+      <div class="tabpane" id="tab-acciones">
+        <label class="row realizado">
+          <span class="lbl">Realizado</span>
+          <input type="checkbox" class="switch switch-yellow" id="sw-realizado">
+        </label>
+        <div class="row">
+          <span class="lbl">Acción</span>
+          <button class="spinner spinner-wide" id="sp-accion" data-list="acciones"><span></span></button>
+        </div>
+        <button class="btn-yellow" id="add-accion">AGREGAR</button>
+        <textarea class="field area" id="f-obs" placeholder="Observaciones"></textarea>
+        <hr class="divider">
+        <div class="added" id="list-acciones"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODAL: SELECT ITEM -->
+  <div class="overlay" id="picker" hidden>
+    <div class="dialog picker">
+      <h2>Select Item</h2>
+      <div class="picker-search">
+        <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+        <input id="picker-q" type="text" autocomplete="off">
+      </div>
+      <ul class="picker-list" id="picker-list"></ul>
+      <div class="dialog-actions"><button class="btn-blue" id="picker-close">CLOSE</button></div>
+    </div>
+  </div>
+
+  <!-- MODAL: MENSAJE / CONFIRMACIÓN -->
+  <div class="overlay" id="dlg" hidden>
+    <div class="dialog msg">
+      <h2 id="dlg-title"></h2>
+      <div id="dlg-body"></div>
+      <div class="dialog-actions">
+        <button class="btn-text" id="dlg-cancel">CANCELAR</button>
+        <button class="btn-text" id="dlg-ok">ACEPTAR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MENÚ -->
+  <div class="menu-backdrop" id="menu" hidden><div class="menu" id="menu-items"></div></div>
+
+  <div class="toast" id="toast" hidden></div>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

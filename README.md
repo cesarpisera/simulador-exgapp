@@ -6,7 +6,7 @@ Simulador web de la app móvil ExgAPP para practicar el cierre de tareas.
 
 ## Qué incluye
 
-- **Tareas**: una tarea ficticia por cada tipo de OT del Excel (solo código y tipo, sin datos de clientes). Filtro Todas / Pendientes / Enviadas y búsqueda.
+- **Tareas**: agrupadas por `Codigo_OT`; dentro de cada código, una tarea ficticia por cada `OT_Texto` (sin datos de clientes). Filtro Todas / Pendientes / Enviadas y búsqueda por código o texto.
 - **Detalle de tarea** con guardar, enviar, "Validar 1022 virtual" y tres pestañas:
   - **ARTEFACTOS**: Artefacto y Ubicación (selector "Select Item" con búsqueda), Número de Precinto, Calorías, Cantidad y AGREGAR.
   - **RECHAZOS**: desplegable con todos los códigos de rechazo y su texto.
@@ -18,7 +18,8 @@ Simulador web de la app móvil ExgAPP para practicar el cierre de tareas.
 `data.js` se genera desde `Naturgy_Acciones_Cierre_y_Codigos_Rechazo.xlsx`:
 
 - Hoja **Accion x OT**: `Accion_Texto` (acción), `Resultado` (REALIZADA / NO REALIZADA) y `OT_Texto` (tipo de tarea). Las acciones con resultado "N (tercer estado)" se muestran junto a las de NO REALIZADO.
-- Hoja **Codigos Rechazo**: `Codigo_Rechazo` y `Texto_Referencia`.
+- Hoja **Codigos Rechazo**: `Codigo_Rechazo` y `Texto_Referencia`. Si la planilla no trae esta hoja, se conservan los rechazos actuales.
+- Las acciones de un `Codigo_OT` que vienen sin `OT_Texto` se suman a todas las tareas de ese código. Se ignoran los resultados ANULADA, "(sin dato)" y "(sin catalogo M005)".
 
 Para regenerarlo con un Excel nuevo: `python3 tools/generar_datos.py ruta/al/archivo.xlsx` (requiere `openpyxl`).
 

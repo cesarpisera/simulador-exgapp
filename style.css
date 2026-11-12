@@ -102,20 +102,24 @@ button { font: inherit; cursor: pointer; }
 }
 .list { flex: 1; overflow-y: auto; background: var(--bg-list); padding: 4px 3px 20px; }
 .card {
-  display: flex; align-items: stretch; width: 100%; text-align: left;
-  background: #fff; border: 0; padding: 0; margin: 4px 0;
+  display: flex; align-items: stretch; width: 100%;
+  background: #fff; margin: 4px 0;
   box-shadow: 0 1px 2px rgba(0,0,0,.18); border-radius: 2px; color: var(--text);
 }
-.card:active { background: #eef3f9; }
 .card .bar { width: 5px; margin: 6px 0 6px 6px; background: var(--red); flex: none; }
 .card.enviada .bar { background: var(--green); }
-.card .body { flex: 1; padding: 12px 12px 10px 14px; min-width: 0; }
-.card .t { font-size: 17px; letter-spacing: .3px; }
-.card .meta { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 13px; color: var(--muted); }
-.card .estado { font-size: 12px; font-weight: 600; color: var(--red); }
-.card.enviada .estado { color: var(--green); }
-.card .icons { display: flex; gap: 6px; }
-.card .icons svg { width: 22px; height: 22px; }
+.card .body { flex: 1; min-width: 0; padding: 10px 0 2px; }
+.card .cod { padding: 0 12px 2px 14px; font-size: 13px; font-weight: 600; letter-spacing: 1px; color: var(--label); display: flex; justify-content: space-between; align-items: baseline; }
+.card .cod .n { font-weight: 400; letter-spacing: 0; color: var(--muted); font-size: 12px; }
+.sub { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 6px 12px 8px 14px; color: var(--text); }
+.sub + .sub { border-top: 1px solid #e6e6e6; }
+.sub:hover, .sub:active { background: #eef3f9; }
+.sub .t { display: block; font-size: 16.5px; letter-spacing: .3px; }
+.sub .meta { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+.sub .estado { font-size: 12px; font-weight: 600; color: var(--red); }
+.sub.enviada .estado { color: var(--green); }
+.sub .icons { display: flex; gap: 6px; }
+.sub .icons svg { width: 22px; height: 22px; }
 .empty { text-align: center; color: var(--muted); padding: 40px 20px; }
 
 /* Detalle */

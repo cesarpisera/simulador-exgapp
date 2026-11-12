@@ -3,11 +3,21 @@
   'use strict';
 
   const DATA = window.EXG_DATA;
-  const STORE_KEY = 'exgapp-sim-v1';
+  const STORE_KEY = 'exgapp-sim-v2';
   const $ = (id) => document.getElementById(id);
 
   // Tareas ficticias: una por cada tipo de tarea del Excel (OT_Texto).
-  const TAREAS = DATA.tareas.map((t, i) => ({ ...t, id: 'T' + (i + 1) }));
+  // Agrupadas por Codigo_OT; cada OT_Texto del código es una tarea.
+  const GRUPOS = DATA.tareas.map((g) => ({
+    cod: g.cod,
+    tareas: g.textos.map((x) => ({
+      ...x,
+      cod: g.cod,
+      id: g.cod + '|' + x.texto,
+      titulo: x.texto === g.cod ? g.cod : g.cod + ' ' + x.texto,
+    })),
+  }));
+  const TAREAS = GRUPOS.flatMap((g) => g.tareas);
   const RECHAZOS = DATA.rechazos.map((r) => ({ value: r.codigo, code: r.codigo, label: r.texto }));
   const LISTS = {
     artefactos: () => DATA.artefactos.map((a) => ({ value: a, label: a })),
@@ -88,27 +98,42 @@
     const q = $('search').hidden ? '' : $('search').value.trim().toUpperCase();
     const list = $('task-list');
     list.innerHTML = '';
-    const items = TAREAS.filter((t) => {
+    const visible = (t) => {
       const s = db[t.id];
       const env = !!(s && s.enviada);
       if (f === 'pendientes' && env) return false;
       if (f === 'enviadas' && !env) return false;
       return !q || t.titulo.toUpperCase().includes(q);
-    });
-    if (!items.length) { list.innerHTML = '<div class="empty">No hay tareas para mostrar</div>'; return; }
-    const frag = document.createDocumentFragment();
-    items.forEach((t) => {
+    };
+    const estado = (t) => {
       const s = db[t.id];
-      const env = !!(s && s.enviada);
-      const b = document.createElement('button');
-      b.className = 'card' + (env ? ' enviada' : '');
-      b.innerHTML = `<span class="bar"></span><span class="body">
-        <div class="t">${esc(t.titulo)}</div>
-        <div class="meta"><span class="estado">${env ? 'ENVIADA' : (s && s.guardada ? 'GUARDADA' : 'PENDIENTE')}</span>
-        <span class="icons">${PIN}${STAR}</span></div></span>`;
-      b.onclick = () => openTask(t.id);
-      frag.appendChild(b);
+      if (s && s.enviada) return ['ENVIADA', 'enviada'];
+      return [s && s.guardada ? 'GUARDADA' : 'PENDIENTE', ''];
+    };
+    const frag = document.createDocumentFragment();
+    let count = 0;
+    GRUPOS.forEach((g) => {
+      const tareas = g.tareas.filter(visible);
+      if (!tareas.length) return;
+      count += tareas.length;
+      const card = document.createElement('div');
+      const todasEnviadas = g.tareas.every((t) => db[t.id] && db[t.id].enviada);
+      card.className = 'card grupo' + (todasEnviadas ? ' enviada' : '');
+      card.innerHTML = `<span class="bar"></span><div class="body">
+        <div class="cod">${esc(g.cod)}${g.tareas.length > 1 ? `<span class="n">${g.tareas.length} tipos de tarea</span>` : ''}</div></div>`;
+      const body = card.querySelector('.body');
+      tareas.forEach((t) => {
+        const [lbl, cls] = estado(t);
+        const b = document.createElement('button');
+        b.className = 'sub ' + cls;
+        b.innerHTML = `<span class="t">${esc(t.texto)}</span>
+          <span class="meta"><span class="estado">${lbl}</span><span class="icons">${PIN}${STAR}</span></span>`;
+        b.onclick = () => openTask(t.id);
+        body.appendChild(b);
+      });
+      frag.appendChild(card);
     });
+    if (!count) { list.innerHTML = '<div class="empty">No hay tareas para mostrar</div>'; return; }
     list.appendChild(frag);
   }
 
@@ -127,7 +152,7 @@
         db = {}; persist(); renderList(); toast('Simulador reiniciado');
       }
     }],
-    ['Acerca del simulador', () => dialog('Simulador ExgAPP', `${TAREAS.length} tipos de tarea y ${RECHAZOS.length} códigos de rechazo, tomados del Excel de acciones de cierre. Los datos quedan guardados solo en este navegador.`)],
+    ['Acerca del simulador', () => dialog('Simulador ExgAPP', `${GRUPOS.length} códigos de OT, ${TAREAS.length} tipos de tarea y ${RECHAZOS.length} códigos de rechazo, tomados del Excel de acciones de cierre. Los datos quedan guardados solo en este navegador.`)],
   ]);
 
   // ---------- Detalle ----------

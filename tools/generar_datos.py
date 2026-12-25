@@ -25,6 +25,8 @@ UBICACIONES = ["COCINA", "QUINCHO", "PATIO-TERRAZA", "DORMITORIO", "BAÑO", "LIV
 CODIGOS_EXCLUIDOS = {"HS", "POR", "AJ", "DEZ", "REG", "38", "41R", "AUD", "OG"}
 # Acciones anuladas que no se ofrecen al cerrar una tarea.
 ACCIONES_EXCLUIDAS = {"ANULADO", "ABONO EN CENTRO DE GAS (ANULADOS)"}
+# Si es True, se omiten las tareas que no tienen acciones tanto en REALIZADO como en NO REALIZADO.
+SOLO_TAREAS_COMPLETAS = True
 # Correcciones (texto del Excel, texto corregido) para tareas, acciones y rechazos.
 CORRECCIONES = [
     # Variantes de una misma acción
@@ -130,7 +132,10 @@ def main(path):
                 "realizado": sorted(set(v["R"]) | set(sin_texto["R"])),
                 "noRealizado": sorted(set(v["N"]) | set(sin_texto["N"])),
             })
-        tareas.append({"cod": cod, "textos": textos})
+        if SOLO_TAREAS_COMPLETAS:
+            textos = [t for t in textos if t["realizado"] and t["noRealizado"]]
+        if textos:
+            tareas.append({"cod": cod, "textos": textos})
 
     dest = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data.js")
     if "Codigos Rechazo" in wb.sheetnames:

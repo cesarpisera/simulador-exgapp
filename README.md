@@ -20,6 +20,8 @@ Simulador web de la app móvil ExgAPP para practicar el cierre de tareas.
 - Hoja **Accion x OT**: `Accion_Texto` (acción), `Resultado` (REALIZADA / NO REALIZADA) y `OT_Texto` (tipo de tarea). Las acciones con resultado "N (tercer estado)" se muestran junto a las de NO REALIZADO.
 - Hoja **Codigos Rechazo**: `Codigo_Rechazo` y `Texto_Referencia`. Si la planilla no trae esta hoja, se conservan los rechazos actuales.
 - Las acciones de un `Codigo_OT` que vienen sin `OT_Texto` se suman a todas las tareas de ese código. Se ignoran los resultados ANULADA, "(sin dato)" y "(sin catalogo M005)".
+- No se cargan los códigos administrativos o sin nombre (`CODIGOS_EXCLUIDOS`) ni las acciones anuladas (`ACCIONES_EXCLUIDAS`); ambas listas se editan en `tools/generar_datos.py`.
+- Las erratas y las variantes de una misma acción se unifican con la lista `CORRECCIONES` del mismo archivo.
 
 Para regenerarlo con un Excel nuevo: `python3 tools/generar_datos.py ruta/al/archivo.xlsx` (requiere `openpyxl`).
 

@@ -25,6 +25,8 @@ UBICACIONES = ["COCINA", "QUINCHO", "PATIO-TERRAZA", "DORMITORIO", "BAÑO", "LIV
 
 # Códigos de OT que no se cargan en el simulador: administrativos y sin nombre descriptivo.
 CODIGOS_EXCLUIDOS = {"HS", "POR", "AJ", "DEZ", "REG", "38", "41R", "AUD", "OG"}
+# Tareas (contrato, código) que se omiten solo en ese contrato: OCG no tiene descripción en el 002.
+TAREAS_EXCLUIDAS = {("002", "OCG")}
 # Acciones anuladas que no se ofrecen al cerrar una tarea.
 ACCIONES_EXCLUIDAS = {"Anulado", "Abono en centro de gas (anulados)"}
 # Resultado del Excel -> lista del simulador. Los demás (Anulada, No visitada) se omiten.
@@ -64,6 +66,8 @@ def leer_tareas(wb):
         if not lista or cod in CODIGOS_EXCLUIDOS or accion in ACCIONES_EXCLUIDAS:
             continue
         contrato = clean(r["Contrato"])
+        if (contrato, cod) in TAREAS_EXCLUIDAS:
+            continue
         contratos[contrato] = clean(r["Nombre contrato"])
         t = tareas.setdefault((contrato, cod, clean(r["Tarea"])), {"realizado": [], "noRealizado": []})
         a = {"codigo": clean(r["Código acción"]), "texto": accion}

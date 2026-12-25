@@ -22,7 +22,7 @@ Simulador web de la app móvil ExgAPP para practicar el cierre de tareas.
 
 Las tareas de ATURGENCIA y MANTENIMIENTO/ACOMETIDA no están en ese Excel: se editan en `tools/tareas_fuera_del_excel.json`.
 
-En `tools/generar_datos.py` se ajusta qué se omite: códigos administrativos o sin nombre (`CODIGOS_EXCLUIDOS`), acciones anuladas (`ACCIONES_EXCLUIDAS`) y tareas sin acciones en alguna de las dos listas (`SOLO_TAREAS_COMPLETAS`).
+En `tools/generar_datos.py` se ajusta qué se omite: códigos administrativos o sin nombre (`CODIGOS_EXCLUIDOS`), tareas de un contrato puntual (`TAREAS_EXCLUIDAS`), acciones anuladas (`ACCIONES_EXCLUIDAS`) y tareas sin acciones en alguna de las dos listas (`SOLO_TAREAS_COMPLETAS`).
 
 Para regenerarlo con un Excel nuevo: `python3 tools/generar_datos.py ruta/al/archivo.xlsx` (requiere `openpyxl`).
 

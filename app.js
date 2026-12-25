@@ -6,19 +6,25 @@
   const STORE_KEY = 'exgapp-sim-v2';
   const $ = (id) => document.getElementById(id);
 
-  // Tareas ficticias: una por cada tipo de tarea del Excel (OT_Texto).
-  // Agrupadas por Codigo_OT; cada OT_Texto del código es una tarea.
-  const GRUPOS = DATA.tareas.map((g) => ({
-    cod: g.cod,
-    tareas: g.textos.map((x) => ({
-      ...x,
+  // Tareas ficticias: una por cada tipo de tarea, agrupadas por contrato y código de OT.
+  // El mismo código de OT puede existir en más de un contrato con otras acciones.
+  const CONTRATOS = DATA.contratos.map((c) => (c.codigo ? c.codigo + ' ' : '') + c.nombre);
+  const GRUPOS = DATA.tareas.map((g) => {
+    const prefijo = DATA.contratos[g.contrato].codigo;
+    return {
       cod: g.cod,
-      id: g.cod + '|' + x.texto,
-      titulo: x.texto === g.cod ? g.cod : g.cod + ' ' + x.texto,
-    })),
-  }));
+      contrato: g.contrato,
+      tareas: g.textos.map((x) => ({
+        ...x,
+        cod: g.cod,
+        contrato: CONTRATOS[g.contrato],
+        id: (prefijo ? prefijo + '|' : '') + g.cod + '|' + x.texto,
+        titulo: x.texto === g.cod ? g.cod : g.cod + ' ' + x.texto,
+      })),
+    };
+  });
   const TAREAS = GRUPOS.flatMap((g) => g.tareas);
-  const RECHAZOS = DATA.rechazos.map((r) => ({ value: r.codigo, code: r.codigo, label: r.texto }));
+  const RECHAZOS = DATA.rechazos.map((r) => ({ value: r.codigo, code: r.codigo, label: r.texto, cat: r.categoria }));
   const LISTS = {
     artefactos: () => DATA.artefactos.map((a) => ({ value: a, label: a })),
     ubicaciones: () => DATA.ubicaciones.map((u) => ({ value: u, label: u })),
@@ -26,9 +32,11 @@
     acciones: () => {
       const t = current();
       const src = state().realizado ? t.realizado : t.noRealizado;
-      return src.map((a) => ({ value: a, label: a }));
+      return src.map((a) => ({ value: a.codigo + '|' + a.texto, code: a.codigo, label: a.texto }));
     },
   };
+
+  const conCodigo = (codigo, texto) => (codigo ? codigo + ' - ' : '') + texto;
 
   // ---------- Estado persistente ----------
   let db = {};
@@ -95,6 +103,7 @@
 
   function renderList() {
     const f = $('filter').value;
+    const contrato = $('filter-contrato').value;
     const q = $('search').hidden ? '' : $('search').value.trim().toUpperCase();
     const list = $('task-list');
     list.innerHTML = '';
@@ -113,6 +122,7 @@
     const frag = document.createDocumentFragment();
     let count = 0;
     GRUPOS.forEach((g) => {
+      if (contrato !== '' && g.contrato !== +contrato) return;
       const tareas = g.tareas.filter(visible);
       if (!tareas.length) return;
       count += tareas.length;
@@ -120,7 +130,7 @@
       const todasEnviadas = g.tareas.every((t) => db[t.id] && db[t.id].enviada);
       card.className = 'card grupo' + (todasEnviadas ? ' enviada' : '');
       card.innerHTML = `<span class="bar"></span><div class="body">
-        <div class="cod">${esc(g.cod)}${g.tareas.length > 1 ? `<span class="n">${g.tareas.length} tipos de tarea</span>` : ''}</div></div>`;
+        <div class="cod">${esc(g.cod)}<span class="n">${esc(CONTRATOS[g.contrato])}</span></div></div>`;
       const body = card.querySelector('.body');
       tareas.forEach((t) => {
         const [lbl, cls] = estado(t);
@@ -138,6 +148,8 @@
   }
 
   $('filter').onchange = renderList;
+  CONTRATOS.forEach((c, i) => $('filter-contrato').add(new Option(c, i)));
+  $('filter-contrato').onchange = () => { renderList(); $('task-list').scrollTop = 0; };
   $('search').oninput = renderList;
   $('btn-search').onclick = () => {
     const s = $('search');
@@ -152,7 +164,7 @@
         db = {}; persist(); renderList(); toast('Simulador reiniciado');
       }
     }],
-    ['Acerca del simulador', () => dialog('Simulador ExgAPP', `${GRUPOS.length} códigos de OT, ${TAREAS.length} tipos de tarea y ${RECHAZOS.length} códigos de rechazo, tomados del Excel de acciones de cierre. Los datos quedan guardados solo en este navegador.`)],
+    ['Acerca del simulador', () => dialog('Simulador ExgAPP', `${CONTRATOS.length} contratos, ${TAREAS.length} tipos de tarea y ${RECHAZOS.length} códigos de rechazo. Los datos quedan guardados solo en este navegador.`)],
   ]);
 
   // ---------- Detalle ----------
@@ -162,6 +174,7 @@
     const s = state();
     $('detail-title').textContent = t.titulo;
     $('detail-title').title = t.titulo;
+    $('detail-contrato').textContent = t.contrato;
     $('sw-1022').checked = s.v1022;
     $('sw-realizado').checked = s.realizado;
     $('f-obs').value = s.obs;
@@ -197,7 +210,8 @@
   function renderDetail() {
     const s = state();
     if (!sel.acciones || !LISTS.acciones().some((a) => a.value === sel.acciones)) sel.acciones = defaultAccion();
-    setSpinner('sp-accion', sel.acciones || '(sin acciones para esta tarea)');
+    const ac = LISTS.acciones().find((a) => a.value === sel.acciones);
+    setSpinner('sp-accion', ac ? conCodigo(ac.code, ac.label) : '(sin acciones para esta tarea)');
     setSpinner('sp-artefacto', sel.artefactos);
     setSpinner('sp-ubicacion', sel.ubicaciones);
     const r = RECHAZOS.find((x) => x.value === sel.rechazos);
@@ -207,7 +221,7 @@
 
     $('list-acciones').innerHTML = s.acciones.length
       ? '<h3>ACCIONES AGREGADAS</h3>' + s.acciones.map((a, i) =>
-          `<div class="item ${a.realizado ? 'r' : 'nr'}"><div class="grow">${esc(a.accion)}<small>${a.realizado ? 'Realizado' : 'No realizado'}</small></div>${del('acciones', i)}</div>`).join('')
+          `<div class="item ${a.realizado ? 'r' : 'nr'}"><div class="grow">${esc(conCodigo(a.codigo, a.accion))}<small>${a.realizado ? 'Realizado' : 'No realizado'}</small></div>${del('acciones', i)}</div>`).join('')
       : '';
     $('list-rechazos').innerHTML = s.rechazos.length
       ? '<h3>RECHAZOS AGREGADOS</h3>' + s.rechazos.map((c, i) => {
@@ -248,7 +262,7 @@
   }
   function renderPicker() {
     const q = $('picker-q').value.trim().toUpperCase();
-    const items = LISTS[pickerKind]().filter((it) => !q || (it.label + ' ' + (it.code || '')).toUpperCase().includes(q));
+    const items = LISTS[pickerKind]().filter((it) => !q || [it.label, it.code, it.cat].join(' ').toUpperCase().includes(q));
     const ul = $('picker-list');
     ul.innerHTML = '';
     if (!q && pickerKind !== 'acciones') {
@@ -256,7 +270,14 @@
       li.onclick = () => pick('');
       ul.appendChild(li);
     }
+    let cat;
     items.forEach((it) => {
+      if (it.cat && it.cat !== cat) {
+        cat = it.cat;
+        const h = document.createElement('li');
+        h.className = 'cat'; h.textContent = cat;
+        ul.appendChild(h);
+      }
       const li = document.createElement('li');
       if (it.value === sel[pickerKind]) li.className = 'sel';
       li.innerHTML = (it.code ? `<span class="code">${esc(it.code)}</span>` : '') + `<span>${esc(it.label)}</span>`;
@@ -285,8 +306,9 @@
   $('add-accion').onclick = () => {
     const s = state();
     if (!sel.acciones) return toast('Seleccione una acción');
-    if (s.acciones.some((a) => a.accion === sel.acciones)) return toast('La acción ya fue agregada');
-    s.acciones.push({ accion: sel.acciones, realizado: s.realizado });
+    const { code, label } = LISTS.acciones().find((a) => a.value === sel.acciones);
+    if (s.acciones.some((a) => a.accion === label && (a.codigo || '') === code)) return toast('La acción ya fue agregada');
+    s.acciones.push({ codigo: code, accion: label, realizado: s.realizado });
     touch(); renderDetail(); toast('Acción agregada');
   };
 
@@ -309,9 +331,10 @@
 
   function resumen(s) {
     const li = (arr) => arr.length ? '<ul>' + arr.map((x) => '<li>' + x + '</li>').join('') + '</ul>' : '<p style="margin:4px 0;color:#888">—</p>';
-    return `<b>Resultado:</b> ${s.acciones.some((a) => a.realizado) ? 'REALIZADA' : 'NO REALIZADA'}<br>
+    return `<b>Contrato:</b> ${esc(current().contrato)}<br>
+      <b>Resultado:</b> ${s.acciones.some((a) => a.realizado) ? 'REALIZADA' : 'NO REALIZADA'}<br>
       <b>Validar 1022 virtual:</b> ${s.v1022 ? 'Sí' : 'No'}<br>
-      <b>Acciones</b>${li(s.acciones.map((a) => esc(a.accion)))}
+      <b>Acciones</b>${li(s.acciones.map((a) => esc(conCodigo(a.codigo, a.accion))))}
       <b>Rechazos</b>${li(s.rechazos.map((c) => { const r = RECHAZOS.find((x) => x.value === c); return esc(c + ' - ' + (r ? r.label : '')); }))}
       <b>Artefactos</b>${li(s.artefactos.map((a) => esc(`${a.artefacto} (${a.ubicacion}) x${a.cantidad}`)))}
       ${s.obs ? '<b>Observaciones:</b> ' + esc(s.obs) : ''}`;

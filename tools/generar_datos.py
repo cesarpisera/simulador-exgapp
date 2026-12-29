@@ -25,8 +25,24 @@ UBICACIONES = ["COCINA", "QUINCHO", "PATIO-TERRAZA", "DORMITORIO", "BAÑO", "LIV
 
 # Códigos de OT que no se cargan en el simulador: administrativos y sin nombre descriptivo.
 CODIGOS_EXCLUIDOS = {"HS", "POR", "AJ", "DEZ", "REG", "38", "41R", "AUD", "OG"}
-# Tareas (contrato, código) que se omiten solo en ese contrato: OCG no tiene descripción en el 002.
-TAREAS_EXCLUIDAS = {("002", "OCG")}
+# Tareas (contrato, código) que se omiten en ese contrato. Contrato = código, o nombre para las tareas
+# de tareas_fuera_del_excel.json. OCG del 002 no tiene descripción; el resto lo marcó Cesar el 2026-12-29.
+TAREAS_EXCLUIDAS = {
+    ("001", "36REJ"), ("001", "36X10"), ("001", "40E"), ("001", "40U"), ("001", "41M"), ("001", "41TAC"),
+    ("001", "41U"), ("001", "42R"), ("001", "45CAM"), ("001", "45MED"), ("001", "47MAN"), ("001", "49I"),
+    ("001", "49U"), ("001", "CAUG"), ("001", "CAUIA"), ("001", "CAUIB"), ("001", "CAUIM"), ("001", "ESP"),
+    ("001", "OCG"),
+    ("002", "GD"), ("002", "OCG"), ("002", "OCI"), ("002", "OCLLA"), ("002", "OCPOL"), ("002", "OCREJ"),
+    ("002", "OCREV"), ("002", "ORC"), ("002", "ORI"), ("002", "ORLLA"), ("002", "ORPOL"), ("002", "ORREJ"),
+    ("002", "ORREV"),
+    ("ATURGENCIA", "002"), ("ATURGENCIA", "003"), ("ATURGENCIA", "004"), ("ATURGENCIA", "005"),
+    ("ATURGENCIA", "006"), ("ATURGENCIA", "007"), ("ATURGENCIA", "008"), ("ATURGENCIA", "009"),
+    ("ATURGENCIA", "010"), ("ATURGENCIA", "011"), ("ATURGENCIA", "012"), ("ATURGENCIA", "013"),
+    ("ATURGENCIA", "014"), ("ATURGENCIA", "015"), ("ATURGENCIA", "016"), ("ATURGENCIA", "017"),
+    ("ATURGENCIA", "018"), ("ATURGENCIA", "019"), ("ATURGENCIA", "020"), ("ATURGENCIA", "021"),
+    ("ATURGENCIA", "022"), ("ATURGENCIA", "023"), ("ATURGENCIA", "024"), ("ATURGENCIA", "025"),
+    ("ATURGENCIA", "026"), ("ATURGENCIA", "027"), ("ATURGENCIA", "028"), ("ATURGENCIA", "029"),
+}
 # Acciones anuladas que no se ofrecen al cerrar una tarea.
 ACCIONES_EXCLUIDAS = {"Anulado", "Abono en centro de gas (anulados)"}
 # Resultado del Excel -> lista del simulador. Los demás (Anulada, No visitada) se omiten.
@@ -90,6 +106,7 @@ def main(path):
             filas.append((nombre, t["cod"], t["texto"],
                           {k: [{"codigo": "", "texto": a} for a in t[k]] for k in ("realizado", "noRealizado")}))
 
+    filas = [f for f in filas if (f[0], f[1]) not in TAREAS_EXCLUIDAS]
     if SOLO_TAREAS_COMPLETAS:
         filas = [f for f in filas if f[3]["realizado"] and f[3]["noRealizado"]]
     grupos = []

@@ -294,6 +294,24 @@
 
   function touch() { const s = state(); s.guardada = false; persist(); }
 
+  // ---------- Explicación e instructivo de la tarea ----------
+  const EXPL = window.EXG_EXPLICACIONES || { tareas: {} };
+  function explicacion(t) {
+    const c = DATA.contratos[CONTRATOS.indexOf(t.contrato)];
+    return EXPL.tareas[(c.codigo || c.nombre) + '|' + t.cod];
+  }
+  $('btn-info').onclick = () => {
+    const t = current();
+    const e = explicacion(t) || {};
+    const url = /^https:\/\//.test(e.instructivo || '') ? e.instructivo : '';
+    const html = `<p class="info-texto">${esc(e.texto || 'Todavía no hay una explicación cargada para esta tarea.')}</p>`
+      + (url
+        ? `<a class="btn-instructivo" href="${esc(url)}" target="_blank" rel="noopener">VER INSTRUCTIVO</a>`
+        : '<p class="info-pendiente">Instructivo: todavía no cargado.</p>')
+      + (EXPL.borrador ? '<p class="info-nota">Explicación en borrador, a validar.</p>' : '');
+    dialog(t.titulo, html, { ok: 'CERRAR' });
+  };
+
   $('btn-back').onclick = closeTask;
   $('sw-1022').onchange = (e) => { state().v1022 = e.target.checked; touch(); };
   $('sw-realizado').onchange = (e) => {

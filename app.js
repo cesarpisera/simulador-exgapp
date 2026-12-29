@@ -33,9 +33,9 @@
     // Pestañas FUGA y F1022 (solo ATURGENCIA)
     fclases: () => simple(ATU.fuga.clases),
     ftipos: () => simple(tiposDeClase(sel.fclases)),
-    flocalizaciones: () => simple(ATU.fuga.localizaciones),
-    fcomponentes: () => simple(ATU.fuga.componentes),
-    facciones: () => simple(ATU.fuga.acciones),
+    flocalizaciones: () => simple(opcionesFuga('flocalizaciones')),
+    fcomponentes: () => simple(opcionesFuga('fcomponentes')),
+    facciones: () => simple(opcionesFuga('facciones')),
     motivos: () => simple(ATU.f1022.motivos),
     acciones: () => {
       const t = current();
@@ -46,6 +46,25 @@
 
   function simple(arr) { return arr.map((x) => ({ value: x, label: x })); }
   function tiposDeClase(clase) { return ATU.fuga.tiposPorClase[clase] || ATU.fuga.tipos; }
+  // Cada desplegable de FUGA depende del anterior: Clase > Tipo > Localización > Componente > Acción.
+  function opcionesFuga(k) {
+    const F = ATU.fuga;
+    if (k === 'fclases') return F.clases;
+    if (k === 'ftipos') return tiposDeClase(sel.fclases);
+    if (k === 'flocalizaciones') return F.localizacionesPorTipo[sel.ftipos] || F.localizaciones;
+    if (k === 'fcomponentes') {
+      const loc = F.gabinetes.includes(sel.flocalizaciones) ? 'GABINETE' : sel.flocalizaciones;
+      return F.componentesPorLocalizacion[loc] || [];
+    }
+    return F.accionesPorComponente[sel.fcomponentes] || F.acciones;
+  }
+  // Al cambiar un desplegable, los siguientes toman la primera opción de su nueva lista, como en la app.
+  function cascadaFuga(desde) {
+    const orden = FUGA_CAMPOS.map(([k]) => k);
+    orden.slice(orden.indexOf(desde) + 1).forEach((k) => {
+      sel[k] = opcionesFuga(k)[0] || '';
+    });
+  }
   const esAturgencia = (t) => t.contrato === 'ATURGENCIA';
   const FUGA_CAMPOS = [['fclases', 'clase', 'sp-fclase'], ['ftipos', 'tipo', 'sp-ftipo'], ['flocalizaciones', 'localizacion', 'sp-floc'], ['fcomponentes', 'componente', 'sp-fcomp'], ['facciones', 'accion', 'sp-faccion']];
 
@@ -298,7 +317,7 @@
     const items = LISTS[pickerKind]().filter((it) => !q || [it.label, it.code, it.cat].join(' ').toUpperCase().includes(q));
     const ul = $('picker-list');
     ul.innerHTML = '';
-    if (!q && pickerKind !== 'acciones') {
+    if (!q && pickerKind !== 'acciones' && !FUGA_CAMPOS.some(([k]) => k === pickerKind)) {
       const li = document.createElement('li'); li.innerHTML = '&nbsp;';
       li.onclick = () => pick('');
       ul.appendChild(li);
@@ -328,8 +347,7 @@
       if (!s.rechazos.includes(v)) { s.rechazos.push(v); touch(); toast('Rechazo agregado'); }
       else toast('El rechazo ya fue agregado');
     }
-    // Si cambia la Clase y el Tipo elegido no existe para esa clase, se limpia.
-    if (pickerKind === 'fclases' && sel.ftipos && !tiposDeClase(v).includes(sel.ftipos)) sel.ftipos = '';
+    if (v && FUGA_CAMPOS.some(([k]) => k === pickerKind)) cascadaFuga(pickerKind);
     renderDetail();
   }
   $('picker-q').oninput = renderPicker;

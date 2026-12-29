@@ -65,9 +65,10 @@ button { font: inherit; cursor: pointer; }
 .detail-contrato { padding: 0 12px 4px 62px; margin-top: -8px; font-size: 13px; color: rgba(255,255,255,.85); }
 .validar { align-self: flex-end; display: flex; align-items: center; gap: 6px; font-size: 18px; padding: 2px 12px 8px; cursor: pointer; }
 
-.tabs { display: flex; }
+.tabs { display: flex; overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
 .tab {
-  flex: 1; background: none; border: 0; color: rgba(255,255,255,.7);
+  flex: 1 0 auto; white-space: nowrap; background: none; border: 0; color: rgba(255,255,255,.7);
   letter-spacing: 1.5px; font-size: 13.5px; padding: 12px 4px 11px;
   border-bottom: 3px solid transparent;
 }
@@ -128,6 +129,11 @@ button { font: inherit; cursor: pointer; }
 .content { flex: 1; overflow-y: auto; padding: 4px 16px 24px; }
 .row { display: flex; align-items: center; gap: 12px; min-height: 60px; }
 .row-full { min-height: 54px; }
+.row-tight { min-height: 52px; }
+.field-pair { display: flex; gap: 1px; margin-top: 12px; }
+.field-pair .field { flex: 1; min-width: 0; margin-top: 0; }
+.field-pair + .field { margin-top: 1px; }
+.area-tight { margin-top: 1px; }
 .lbl { color: var(--label); font-size: 15.5px; width: 100px; flex: none; }
 .lbl-block { display: block; width: auto; padding-top: 22px; }
 .realizado { justify-content: space-between; cursor: pointer; padding-top: 6px; }

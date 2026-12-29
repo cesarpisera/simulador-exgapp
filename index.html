@@ -55,6 +55,8 @@
         <button class="tab" data-tab="artefactos" role="tab">ARTEFACTOS</button>
         <button class="tab" data-tab="rechazos" role="tab">RECHAZOS</button>
         <button class="tab" data-tab="acciones" role="tab">ACCIONES</button>
+        <button class="tab" data-tab="fuga" role="tab" data-aturgencia>FUGA</button>
+        <button class="tab" data-tab="f1022" role="tab" data-aturgencia>F1022</button>
       </nav>
     </header>
 
@@ -101,6 +103,30 @@
         <hr class="divider">
         <div class="added" id="list-acciones"></div>
       </div>
+
+      <!-- FUGA (solo ATURGENCIA) -->
+      <div class="tabpane" id="tab-fuga">
+        <div class="row row-tight"><span class="lbl">Clase</span><button class="spinner" id="sp-fclase" data-list="fclases"><span></span></button></div>
+        <div class="row row-tight"><span class="lbl">Tipo</span><button class="spinner" id="sp-ftipo" data-list="ftipos"><span></span></button></div>
+        <div class="row row-tight"><span class="lbl">Localización</span><button class="spinner" id="sp-floc" data-list="flocalizaciones"><span></span></button></div>
+        <div class="row row-tight"><span class="lbl">Componente</span><button class="spinner" id="sp-fcomp" data-list="fcomponentes"><span></span></button></div>
+        <div class="row row-tight"><span class="lbl">Acción</span><button class="spinner" id="sp-faccion" data-list="facciones"><span></span></button></div>
+        <button class="btn-yellow" id="add-fuga">AGREGAR</button>
+        <div class="added" id="list-fugas"></div>
+      </div>
+
+      <!-- F1022 (solo ATURGENCIA) -->
+      <div class="tabpane" id="tab-f1022">
+        <div class="row"><span class="lbl">Motivos</span><button class="spinner" id="sp-motivo" data-list="motivos"><span></span></button></div>
+        <div class="field-pair">
+          <input class="field" id="f-numero" placeholder="Número" inputmode="numeric">
+          <input class="field" id="f-estado" placeholder="Estado">
+        </div>
+        <input class="field" id="f-precinto1022" placeholder="Precinto" inputmode="numeric">
+        <textarea class="field area area-tight" id="f-obs1022" placeholder="Observaciones"></textarea>
+        <button class="btn-yellow" id="add-f1022">AGREGAR</button>
+        <div class="added" id="list-f1022"></div>
+      </div>
     </div>
   </section>
 
@@ -136,6 +162,7 @@
 </div>
 
 <script src="data.js"></script>
+<script src="listas_aturgencia.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -11,6 +11,7 @@ Simulador web de la app móvil ExgAPP para practicar el cierre de tareas.
   - **ARTEFACTOS**: Artefacto y Ubicación (selector "Select Item" con búsqueda), Número de Precinto, Calorías, Cantidad y AGREGAR.
   - **RECHAZOS**: desplegable con todos los códigos de rechazo, agrupados por categoría.
   - **ACCIONES**: switch *Realizado* que cambia la lista de acciones entre REALIZADA y NO REALIZADA según el tipo de tarea, AGREGAR y Observaciones.
+  - **FUGA** y **F1022** (solo en tareas de ATURGENCIA): FUGA con Clase, Tipo (su lista depende de la Clase), Localización, Componente y Acción; F1022 con Motivos, Número, Estado, Precinto y Observaciones. Las listas están en `listas_aturgencia.js`, copiadas de la app.
 - Lo cargado se guarda en el navegador (localStorage). El menú ⋮ permite reiniciar.
 
 ## Datos

@@ -24,17 +24,30 @@
     };
   });
   const TAREAS = GRUPOS.flatMap((g) => g.tareas);
+  const ATU = window.EXG_ATURGENCIA;
   const RECHAZOS = DATA.rechazos.map((r) => ({ value: r.codigo, code: r.codigo, label: r.texto, cat: r.categoria }));
   const LISTS = {
     artefactos: () => DATA.artefactos.map((a) => ({ value: a, label: a })),
     ubicaciones: () => DATA.ubicaciones.map((u) => ({ value: u, label: u })),
     rechazos: () => RECHAZOS,
+    // Pestañas FUGA y F1022 (solo ATURGENCIA)
+    fclases: () => simple(ATU.fuga.clases),
+    ftipos: () => simple(tiposDeClase(sel.fclases)),
+    flocalizaciones: () => simple(ATU.fuga.localizaciones),
+    fcomponentes: () => simple(ATU.fuga.componentes),
+    facciones: () => simple(ATU.fuga.acciones),
+    motivos: () => simple(ATU.f1022.motivos),
     acciones: () => {
       const t = current();
       const src = state().realizado ? t.realizado : t.noRealizado;
       return src.map((a) => ({ value: a.codigo + '|' + a.texto, code: a.codigo, label: a.texto }));
     },
   };
+
+  function simple(arr) { return arr.map((x) => ({ value: x, label: x })); }
+  function tiposDeClase(clase) { return ATU.fuga.tiposPorClase[clase] || ATU.fuga.tipos; }
+  const esAturgencia = (t) => t.contrato === 'ATURGENCIA';
+  const FUGA_CAMPOS = [['fclases', 'clase', 'sp-fclase'], ['ftipos', 'tipo', 'sp-ftipo'], ['flocalizaciones', 'localizacion', 'sp-floc'], ['fcomponentes', 'componente', 'sp-fcomp'], ['facciones', 'accion', 'sp-faccion']];
 
   const conCodigo = (codigo, texto) => (codigo ? codigo + ' - ' : '') + texto;
 
@@ -45,10 +58,15 @@
 
   let currentId = null;
   let activeTab = 'acciones';
-  const sel = { artefactos: '', ubicaciones: '', rechazos: '', acciones: '' };
+  const sel = { artefactos: '', ubicaciones: '', rechazos: '', acciones: '', fclases: '', ftipos: '', flocalizaciones: '', fcomponentes: '', facciones: '', motivos: '' };
 
-  const blank = () => ({ v1022: false, realizado: false, obs: '', acciones: [], rechazos: [], artefactos: [], enviada: false, guardada: false });
-  const state = (id = currentId) => (db[id] = db[id] || blank());
+  const blank = () => ({ v1022: false, realizado: false, obs: '', acciones: [], rechazos: [], artefactos: [], fugas: [], f1022: [], enviada: false, guardada: false });
+  const state = (id = currentId) => {
+    const s = (db[id] = db[id] || blank());
+    if (!s.fugas) s.fugas = [];
+    if (!s.f1022) s.f1022 = [];
+    return s;
+  };
   const current = () => TAREAS.find((t) => t.id === currentId);
 
   // ---------- Utilidades UI ----------
@@ -178,8 +196,9 @@
     $('sw-1022').checked = s.v1022;
     $('sw-realizado').checked = s.realizado;
     $('f-obs').value = s.obs;
-    ['f-precinto', 'f-calorias', 'f-cantidad'].forEach((f) => ($(f).value = ''));
+    ['f-precinto', 'f-calorias', 'f-cantidad', 'f-numero', 'f-estado', 'f-precinto1022', 'f-obs1022'].forEach((f) => ($(f).value = ''));
     Object.keys(sel).forEach((k) => (sel[k] = ''));
+    document.querySelectorAll('[data-aturgencia]').forEach((b) => (b.hidden = !esAturgencia(t)));
     $('scr-list').hidden = true;
     $('scr-detail').hidden = false;
     showTab('acciones');
@@ -195,7 +214,10 @@
 
   function showTab(name) {
     activeTab = name;
-    document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
+    document.querySelectorAll('.tab').forEach((b) => {
+      b.classList.toggle('active', b.dataset.tab === name);
+      if (b.dataset.tab === name) b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    });
     document.querySelectorAll('.tabpane').forEach((p) => (p.hidden = p.id !== 'tab-' + name));
   }
   document.querySelectorAll('.tab').forEach((b) => (b.onclick = () => showTab(b.dataset.tab)));
@@ -216,6 +238,8 @@
     setSpinner('sp-ubicacion', sel.ubicaciones);
     const r = RECHAZOS.find((x) => x.value === sel.rechazos);
     setSpinner('sp-rechazo', r ? r.code + ' - ' + r.label : '');
+    FUGA_CAMPOS.forEach(([k, , id]) => setSpinner(id, sel[k]));
+    setSpinner('sp-motivo', sel.motivos);
 
     const del = (kind, i) => `<button class="del" data-del="${kind}" data-i="${i}" aria-label="Quitar">✕</button>`;
 
@@ -232,6 +256,15 @@
     $('list-artefactos').innerHTML = s.artefactos.length
       ? '<h3>ARTEFACTOS AGREGADOS</h3>' + s.artefactos.map((a, i) =>
           `<div class="item"><div class="grow">${esc(a.artefacto)} — ${esc(a.ubicacion)}<small>Precinto: ${esc(a.precinto || '-')} · Calorías: ${esc(a.calorias || '-')} · Cantidad: ${esc(a.cantidad || '-')}</small></div>${del('artefactos', i)}</div>`).join('')
+      : '';
+
+    $('list-fugas').innerHTML = s.fugas.length
+      ? '<h3>FUGAS AGREGADAS</h3>' + s.fugas.map((f, i) =>
+          `<div class="item"><div class="grow">${esc(f.clase)} — ${esc(f.accion)}<small>Tipo: ${esc(f.tipo)} · Localización: ${esc(f.localizacion)} · Componente: ${esc(f.componente)}</small></div>${del('fugas', i)}</div>`).join('')
+      : '';
+    $('list-f1022').innerHTML = s.f1022.length
+      ? '<h3>F1022 AGREGADOS</h3>' + s.f1022.map((f, i) =>
+          `<div class="item"><div class="grow">${esc(f.motivo)}<small>Número: ${esc(f.numero || '-')} · Estado: ${esc(f.estado || '-')} · Precinto: ${esc(f.precinto || '-')}${f.obs ? '<br>' + esc(f.obs) : ''}</small></div>${del('f1022', i)}</div>`).join('')
       : '';
 
     document.querySelectorAll('[data-del]').forEach((b) => (b.onclick = () => {
@@ -295,6 +328,8 @@
       if (!s.rechazos.includes(v)) { s.rechazos.push(v); touch(); toast('Rechazo agregado'); }
       else toast('El rechazo ya fue agregado');
     }
+    // Si cambia la Clase y el Tipo elegido no existe para esa clase, se limpia.
+    if (pickerKind === 'fclases' && sel.ftipos && !tiposDeClase(v).includes(sel.ftipos)) sel.ftipos = '';
     renderDetail();
   }
   $('picker-q').oninput = renderPicker;
@@ -326,6 +361,26 @@
     touch(); renderDetail(); toast('Artefacto agregado');
   };
 
+  $('add-fuga').onclick = () => {
+    const falta = FUGA_CAMPOS.find(([k]) => !sel[k]);
+    if (falta) return toast('Seleccione ' + { clase: 'la clase', tipo: 'el tipo', localizacion: 'la localización', componente: 'el componente', accion: 'la acción' }[falta[1]]);
+    const f = {};
+    FUGA_CAMPOS.forEach(([k, campo]) => (f[campo] = sel[k]));
+    state().fugas.push(f);
+    touch(); renderDetail(); toast('Fuga agregada');
+  };
+
+  $('add-f1022').onclick = () => {
+    if (!sel.motivos) return toast('Seleccione un motivo');
+    state().f1022.push({
+      motivo: sel.motivos, numero: $('f-numero').value.trim(), estado: $('f-estado').value.trim(),
+      precinto: $('f-precinto1022').value.trim(), obs: $('f-obs1022').value.trim(),
+    });
+    sel.motivos = '';
+    ['f-numero', 'f-estado', 'f-precinto1022', 'f-obs1022'].forEach((id) => ($(id).value = ''));
+    touch(); renderDetail(); toast('F1022 agregado');
+  };
+
   // ---------- Guardar / Enviar ----------
   $('btn-save').onclick = () => { const s = state(); s.guardada = true; persist(); toast('Tarea guardada'); };
 
@@ -337,6 +392,8 @@
       <b>Acciones</b>${li(s.acciones.map((a) => esc(conCodigo(a.codigo, a.accion))))}
       <b>Rechazos</b>${li(s.rechazos.map((c) => { const r = RECHAZOS.find((x) => x.value === c); return esc(c + ' - ' + (r ? r.label : '')); }))}
       <b>Artefactos</b>${li(s.artefactos.map((a) => esc(`${a.artefacto} (${a.ubicacion}) x${a.cantidad}`)))}
+      ${esAturgencia(current()) ? `<b>Fuga</b>${li(s.fugas.map((f) => esc(`${f.clase} / ${f.tipo} / ${f.localizacion} / ${f.componente} / ${f.accion}`)))}
+      <b>F1022</b>${li(s.f1022.map((f) => esc(f.motivo + (f.numero ? ' · N° ' + f.numero : '') + (f.estado ? ' · ' + f.estado : '') + (f.precinto ? ' · Precinto ' + f.precinto : ''))))}` : ''}
       ${s.obs ? '<b>Observaciones:</b> ' + esc(s.obs) : ''}`;
   }
 

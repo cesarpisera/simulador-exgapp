@@ -220,3 +220,9 @@ button { font: inherit; cursor: pointer; }
   background: rgba(50,50,50,.92); color: #fff; padding: 10px 18px; border-radius: 20px;
   font-size: 14px; z-index: 30; max-width: 85%; text-align: center;
 }
+
+/* Explicación e instructivo de la tarea */
+.info-texto { margin: 4px 0 12px; }
+.btn-instructivo { display: inline-block; background: var(--yellow); color: #fff; text-decoration: none; font-weight: 600; letter-spacing: .8px; padding: 10px 16px; border-radius: 2px; margin: 2px 0 8px; }
+.info-pendiente { color: #777; font-size: 14px; margin: 0 0 8px; }
+.info-nota { color: #999; font-size: 12px; margin: 4px 0 0; font-style: italic; }
